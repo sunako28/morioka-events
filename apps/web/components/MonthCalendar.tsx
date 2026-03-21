@@ -51,7 +51,6 @@ export default function MonthCalendar({ events }: Props) {
   const goToToday = () => {
     setYear(todayYear);
     setMonth(todayMonth);
-    setSelectedDate(todayStr);
   };
 
   const isCurrentMonth = year === todayYear && month === todayMonth;
