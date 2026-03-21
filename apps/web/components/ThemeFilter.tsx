@@ -169,12 +169,13 @@ function EventCard({ event }: { event: Event }) {
 
   return (
     <div
-      className="bg-white rounded-2xl overflow-hidden flex flex-col"
-      style={{ boxShadow: "0 2px 8px rgba(0,0,0,0.08)" }}
+      className="bg-white rounded-2xl overflow-hidden flex flex-col hover:shadow-[0_4px_16px_rgba(47,111,115,0.12)] transition-shadow"
+      style={{ boxShadow: "0 2px 10px rgba(0,0,0,0.07)" }}
     >
       {/* カテゴリ装飾エリア */}
-      <div className={`${bg} h-28 flex items-center justify-center shrink-0`}>
+      <div className={`${bg} h-28 flex items-center justify-center shrink-0 relative`}>
         <span className="text-4xl">{icon}</span>
+        <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/[0.06] to-transparent pointer-events-none" />
       </div>
 
       {/* コンテンツ */}
@@ -204,7 +205,7 @@ function EventCard({ event }: { event: Event }) {
         <div className="flex gap-2">
           <Link
             href={`/events/${event.id}`}
-            className="flex-1 text-center text-xs font-medium text-white bg-[#00A877] rounded-[4px] px-3 py-1.5 hover:bg-[#008f65] transition-colors"
+            className="flex-1 text-center text-xs font-medium text-white bg-[#2F6F73] rounded-[4px] px-3 py-1.5 hover:bg-[#245a5e] transition-colors"
           >
             詳細を見る
           </Link>
@@ -213,7 +214,7 @@ function EventCard({ event }: { event: Event }) {
               href={officialUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 text-center text-xs font-medium text-[#00A877] bg-white border border-[#00A877] rounded-[4px] px-3 py-1.5 hover:bg-[#00A877]/5 transition-colors"
+              className="flex-1 text-center text-xs font-medium text-[#2F6F73] bg-white border border-[#2F6F73] rounded-[4px] px-3 py-1.5 hover:bg-[#2F6F73]/5 transition-colors"
             >
               公式サイト
             </a>
@@ -271,9 +272,14 @@ export default function ThemeFilter({ events }: { events: Event[] }) {
                 onClick={() => toggle(card.key)}
                 className={`rounded-2xl p-5 text-left w-full transition-all border ${
                   isActive
-                    ? "bg-[#00A877] border-[#00A877]"
-                    : "bg-white border-[#E8E6E0] hover:border-[#00A877]/40 hover:shadow-sm"
+                    ? "bg-[#2F6F73] border-[#2F6F73]"
+                    : "bg-white border-[#E8E6E0] hover:border-[#2F6F73]/30"
                 }`}
+                style={
+                  isActive
+                    ? { boxShadow: "0 4px 16px rgba(47,111,115,0.25)" }
+                    : { boxShadow: "0 1px 4px rgba(0,0,0,0.05)" }
+                }
               >
                 <div className="text-3xl mb-3">{card.icon}</div>
                 <p className={`font-semibold text-sm leading-snug ${isActive ? "text-white" : "text-[#1A1A18]"}`}>
