@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import type { Event } from "@/types/event";
-import MonthCalendar from "@/components/MonthCalendar";
+import ThemeFilter from "@/components/ThemeFilter";
 
 export const revalidate = 3600;
 
@@ -69,7 +69,7 @@ export default async function HomePage() {
         </div>
       </div>
 
-      <MonthCalendar events={events} />
+      <ThemeFilter events={events} />
     </div>
   );
 }
