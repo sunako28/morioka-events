@@ -23,10 +23,9 @@ function addDays(dateStr: string, n: number): string {
   ].join("-");
 }
 
-/** 今週の土曜・日曜を返す（今日が土日なら今週末、それ以外は次の土日） */
 function getWeekendDates(): [string, string] {
   const today = todayJST();
-  const dow = new Date(today).getDay(); // 0=Sun … 6=Sat
+  const dow = new Date(today).getDay();
   const satOffset = dow === 6 ? 0 : dow === 0 ? -1 : 6 - dow;
   return [addDays(today, satOffset), addDays(today, satOffset + 1)];
 }
@@ -111,11 +110,16 @@ const FILTERS: FilterDef[] = [
       ),
   },
   {
-    key: "sports",
-    label: "スポーツ",
-    icon: "⚽",
-    activeClass: "bg-emerald-500 text-white shadow-emerald-200",
-    filter: (evs) => evs.filter((e) => e.category?.includes("スポーツ")),
+    key: "music",
+    label: "音楽・ライブ",
+    icon: "🎵",
+    activeClass: "bg-rose-500 text-white shadow-rose-200",
+    filter: (evs) =>
+      evs.filter(
+        (e) =>
+          e.category &&
+          ["音楽", "ライブ", "コンサート"].some((kw) => e.category!.includes(kw))
+      ),
   },
   {
     key: "food",
@@ -130,18 +134,6 @@ const FILTERS: FilterDef[] = [
       ),
   },
   {
-    key: "music",
-    label: "音楽・ライブ",
-    icon: "🎵",
-    activeClass: "bg-rose-500 text-white shadow-rose-200",
-    filter: (evs) =>
-      evs.filter(
-        (e) =>
-          e.category &&
-          ["音楽", "ライブ", "コンサート"].some((kw) => e.category!.includes(kw))
-      ),
-  },
-  {
     key: "festival",
     label: "祭り・文化",
     icon: "🏮",
@@ -152,6 +144,13 @@ const FILTERS: FilterDef[] = [
           e.category &&
           ["祭り", "観光"].some((kw) => e.category!.includes(kw))
       ),
+  },
+  {
+    key: "sports",
+    label: "スポーツ",
+    icon: "⚽",
+    activeClass: "bg-emerald-500 text-white shadow-emerald-200",
+    filter: (evs) => evs.filter((e) => e.category?.includes("スポーツ")),
   },
 ];
 
@@ -173,7 +172,7 @@ export default function ThemeFilter({ events }: { events: Event[] }) {
   return (
     <div>
       {/* ── テーマから探す ── */}
-      <div className="mb-6">
+      <section className="mb-8">
         <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-3">
           テーマから探す
         </p>
@@ -185,7 +184,7 @@ export default function ThemeFilter({ events }: { events: Event[] }) {
               className={`shrink-0 inline-flex items-center gap-1.5 text-sm font-medium px-4 py-2 rounded-full shadow-sm transition-all duration-200 whitespace-nowrap ${
                 activeKey === f.key
                   ? `${f.activeClass} shadow-md scale-[1.04]`
-                  : "bg-white text-gray-600 shadow-gray-100 hover:shadow-gray-200 hover:scale-[1.02] border border-gray-100"
+                  : "bg-white text-gray-600 border border-gray-100 shadow-gray-100 hover:shadow-gray-200 hover:scale-[1.02]"
               }`}
             >
               <span className="text-base leading-none">{f.icon}</span>
@@ -193,7 +192,7 @@ export default function ThemeFilter({ events }: { events: Event[] }) {
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* ── フィルタ結果 or カレンダー ── */}
       {activeKey ? (
@@ -224,7 +223,7 @@ function FilteredList({
 }) {
   return (
     <div>
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex items-center justify-between mb-6">
         <p className="text-base font-bold text-[#2D6A4F]">
           {label}
           <span className="text-sm font-normal text-gray-400 ml-2">
@@ -240,7 +239,7 @@ function FilteredList({
       </div>
 
       {events.length === 0 ? (
-        <div className="py-20 text-center bg-gray-50 rounded-2xl">
+        <div className="py-20 text-center bg-white rounded-2xl border border-gray-100">
           <p className="text-sm text-gray-500 font-medium">
             該当するイベントがありません
           </p>
@@ -275,33 +274,29 @@ function EventCard({ event }: { event: Event }) {
   const officialUrl = event.detail_url ?? event.source_url;
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-4 hover:border-blue-200 transition-colors flex flex-col">
-      {/* Badges */}
-      <div className="flex flex-wrap gap-1.5 mb-2.5">
+    <div className="bg-white border border-gray-100 rounded-2xl p-5 hover:border-[#2D6A4F]/30 hover:shadow-sm transition-all flex flex-col">
+      <div className="flex flex-wrap gap-1.5 mb-3">
         {isLongTerm && (
-          <span className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 font-medium">
+          <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 font-medium">
             長期開催中
           </span>
         )}
         {event.category && (
-          <span className="text-[11px] text-[#2D6A4F] bg-[#2D6A4F]/10 border border-[#2D6A4F]/20 rounded-full px-2 py-0.5">
+          <span className="text-[10px] text-[#2D6A4F] bg-[#2D6A4F]/10 border border-[#2D6A4F]/20 rounded-full px-2 py-0.5">
             {event.category}
           </span>
         )}
       </div>
 
-      {/* Title */}
-      <p className="text-sm font-bold text-gray-900 leading-snug mb-2 flex-1">
+      <p className="text-sm font-bold text-gray-900 leading-snug mb-3 flex-1">
         {event.title}
       </p>
 
-      {/* Meta */}
-      <div className="space-y-0.5 text-xs text-gray-500 mb-3">
+      <div className="space-y-0.5 text-xs text-gray-500 mb-4">
         <p>{formatDateRange(event.start_date, event.end_date)}</p>
         {event.venue && <p>{event.venue}</p>}
       </div>
 
-      {/* CTA */}
       <div className="flex gap-2">
         <Link
           href={`/events/${event.id}`}

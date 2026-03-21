@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "盛岡イベント情報",
-  description: "盛岡市公式サイトのイベント情報をまとめて確認できます",
+  description: "盛岡のイベントを、ひとつの場所で",
 };
 
 export default function RootLayout({
@@ -21,44 +21,49 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-white text-gray-900 min-h-screen flex flex-col">
-        {/* Header */}
+      <body className="bg-gray-50 text-gray-900 min-h-screen flex flex-col">
+
+        {/* ── Hero header ── */}
         <header className="bg-[#2D6A4F]">
-          <div className="max-w-7xl mx-auto px-8 h-14 flex items-center justify-center">
-            <a
-              href="/"
-              className="text-sm font-bold text-white tracking-[0.25em] uppercase hover:text-white/80 transition-colors"
-            >
+          <div className="max-w-[1000px] mx-auto px-6 pt-10 pb-12 text-center">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/60 bg-white/10 rounded-full px-3 py-1.5 mb-6">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse inline-block" />
+              毎日自動更新
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-wide mb-3">
               盛岡イベント情報
-            </a>
+            </h1>
+            <p className="text-white/55 text-sm tracking-wide">
+              盛岡のイベントを、ひとつの場所で
+            </p>
           </div>
         </header>
 
-        {/* Main */}
-        <main className="flex-1 max-w-7xl w-full mx-auto px-8 py-10">
+        {/* ── Main ── */}
+        <main className="flex-1 max-w-[1000px] w-full mx-auto px-4 sm:px-6 py-8">
           {children}
         </main>
 
-        {/* Footer */}
+        {/* ── Footer ── */}
         <footer className="bg-[#163529] text-white mt-auto">
-          <div className="max-w-7xl mx-auto px-8 py-12 grid grid-cols-2 sm:grid-cols-4 gap-10">
+          <div className="max-w-[1000px] mx-auto px-6 py-10 grid grid-cols-2 sm:grid-cols-3 gap-8">
             <div>
-              <p className="text-[10px] font-semibold text-white/50 uppercase tracking-widest mb-4">
+              <p className="text-[10px] font-semibold text-white/40 uppercase tracking-widest mb-4">
                 メニュー
               </p>
-              <ul className="space-y-2.5 text-sm text-white/70">
+              <ul className="space-y-2 text-sm text-white/60">
                 <li>
                   <a href="/" className="hover:text-white transition-colors">
-                    トップ →
+                    トップ
                   </a>
                 </li>
               </ul>
             </div>
             <div>
-              <p className="text-[10px] font-semibold text-white/50 uppercase tracking-widest mb-4">
+              <p className="text-[10px] font-semibold text-white/40 uppercase tracking-widest mb-4">
                 情報源
               </p>
-              <ul className="space-y-2.5 text-sm text-white/70">
+              <ul className="space-y-2 text-sm text-white/60">
                 <li>
                   <a
                     href="https://www.city.morioka.iwate.jp/event_calendar.html"
@@ -69,20 +74,31 @@ export default function RootLayout({
                     盛岡市公式サイト →
                   </a>
                 </li>
+                <li>
+                  <a
+                    href="https://fam-net.com/eventinfo/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition-colors"
+                  >
+                    ファミリーネット岩手 →
+                  </a>
+                </li>
               </ul>
             </div>
             <div>
-              <p className="text-[10px] font-semibold text-white/50 uppercase tracking-widest mb-4">
-                について
+              <p className="text-[10px] font-semibold text-white/40 uppercase tracking-widest mb-4">
+                このサイトについて
               </p>
-              <p className="text-sm text-white/50 leading-relaxed">
-                盛岡市公式ウェブサイトの<br />イベント情報を集約しています
+              <p className="text-sm text-white/40 leading-relaxed">
+                盛岡市の公式ウェブサイトから<br />
+                イベント情報を自動収集しています
               </p>
             </div>
           </div>
           <div className="border-t border-white/10">
-            <div className="max-w-7xl mx-auto px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-1 text-[11px] text-white/30">
-              <span>出典：盛岡市公式ウェブサイト</span>
+            <div className="max-w-[1000px] mx-auto px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-1 text-[11px] text-white/25">
+              <span>出典：盛岡市公式ウェブサイト・ファミリーネット岩手</span>
               <span>毎日午前7時頃に自動更新</span>
             </div>
           </div>
