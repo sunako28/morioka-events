@@ -2,7 +2,6 @@ import calendar as cal_module
 import re
 import time
 import urllib.parse
-from dataclasses import dataclass
 from datetime import datetime, date
 from typing import Optional
 from zoneinfo import ZoneInfo
@@ -10,7 +9,12 @@ from zoneinfo import ZoneInfo
 import requests
 from bs4 import BeautifulSoup
 
+import fam_net
 from logger import get_logger
+from models import Event
+
+# 後方互換: db.py が `from scraper import Event` している場合のため再エクスポート
+__all__ = ["Event", "scrape_events"]
 
 logger = get_logger(__name__)
 
@@ -38,19 +42,6 @@ ERA_MAP = {
     "平成": 1989,
     "昭和": 1926,
 }
-
-
-@dataclass
-class Event:
-    title: str
-    description: Optional[str]
-    start_date: datetime
-    end_date: datetime
-    is_all_day: bool
-    venue: Optional[str]
-    category: Optional[str]
-    source_url: str
-    source_site: str = "盛岡市公式"
 
 
 def _add_months(d: date, months: int) -> date:
@@ -148,7 +139,6 @@ def _collect_event_links(category_url: str) -> list[str]:
     if soup is None:
         return []
 
-    base_dir = category_url.rsplit("/", 1)[0]  # カテゴリページのディレクトリ
     seen: set[str] = set()
     links: list[str] = []
 
@@ -224,35 +214,23 @@ def _scrape_detail(url: str) -> Optional[dict]:
     }
 
 
-def _is_in_range(start_d: date, end_d: date, today: date, cutoff: date) -> bool:
+def _scrape_morioka_city(today: date, cutoff: date) -> tuple[list[Event], int, int]:
     """
-    保存対象かどうかを判定する。
-    条件: end_date >= today かつ start_date <= cutoff
-    """
-    return end_d >= today and start_d <= cutoff
+    盛岡市公式サイトからイベントを取得する。
 
-
-def scrape_events() -> list[Event]:
-    """
-    全カテゴリページからイベントをスクレイピングし、
-    今日〜2ヶ月先の範囲内のものだけを返す。
+    Returns:
+        (events, skipped_no_date, skipped_out_of_range)
     """
     events: list[Event] = []
     seen_urls: set[str] = set()
-
-    today = datetime.now(JST).date()
-    cutoff = _add_months(today, 2)
-
-    total_fetched = 0      # 詳細ページ取得試行数（URL単位）
-    skipped_no_date = 0    # 日付不明・取得失敗でスキップ
-    skipped_out_of_range = 0  # 期間外で除外
-
-    logger.info(f"対象期間: {today} 〜 {cutoff}")
+    total_fetched = 0
+    skipped_no_date = 0
+    skipped_out_of_range = 0
 
     for category_name, category_url in CATEGORY_PAGES:
-        logger.info(f"カテゴリページ取得: [{category_name}] {category_url}")
+        logger.info(f"[盛岡市] カテゴリページ取得: [{category_name}] {category_url}")
         detail_urls = _collect_event_links(category_url)
-        logger.info(f"  → {len(detail_urls)} 件のリンクを取得")
+        logger.info(f"[盛岡市]   → {len(detail_urls)} 件のリンクを取得")
         time.sleep(REQUEST_INTERVAL)
 
         for url in detail_urls:
@@ -261,7 +239,7 @@ def scrape_events() -> list[Event]:
             seen_urls.add(url)
             total_fetched += 1
 
-            logger.info(f"  詳細取得: {url}")
+            logger.info(f"[盛岡市]   詳細取得: {url}")
             detail = _scrape_detail(url)
             time.sleep(REQUEST_INTERVAL)
 
@@ -272,10 +250,10 @@ def scrape_events() -> list[Event]:
             start_d = detail["start_date"].date()
             end_d = detail["end_date"].date()
 
-            if not _is_in_range(start_d, end_d, today, cutoff):
+            if not (end_d >= today and start_d <= cutoff):
                 skipped_out_of_range += 1
                 logger.info(
-                    f"  スキップ（期間外）: {detail.get('title') or url}"
+                    f"[盛岡市]   スキップ（期間外）: {detail.get('title') or url}"
                     f" ({start_d} 〜 {end_d})"
                 )
                 continue
@@ -290,15 +268,81 @@ def scrape_events() -> list[Event]:
                 venue=detail["venue"],
                 category=category_name,
                 source_url=url,
+                source_site="盛岡市公式",
             ))
-            logger.info(f"  取得成功: {title} ({start_d} 〜 {end_d})")
+            logger.info(f"[盛岡市]   取得成功: {title} ({start_d} 〜 {end_d})")
 
     logger.info(
-        f"スクレイピング完了:\n"
+        f"[盛岡市] スクレイピング完了:\n"
         f"  総取得件数        : {total_fetched} 件\n"
         f"  日付不明・取得失敗: {skipped_no_date} 件\n"
         f"  期間外で除外      : {skipped_out_of_range} 件\n"
-        f"  最終保存対象      : {len(events)} 件\n"
-        f"  対象期間          : {today} 〜 {cutoff}"
+        f"  最終保存対象      : {len(events)} 件"
     )
-    return events
+    return events, skipped_no_date, skipped_out_of_range
+
+
+def scrape_events() -> list[Event]:
+    """
+    全ソースからイベントをスクレイピングし、
+    今日〜2ヶ月先の範囲内のものだけを返す。
+    source_url で重複除去を行う。
+    """
+    today = datetime.now(JST).date()
+    cutoff = _add_months(today, 2)
+
+    logger.info(f"=== スクレイピング開始: 対象期間 {today} 〜 {cutoff} ===")
+
+    all_events: list[Event] = []
+    seen_urls: set[str] = set()
+
+    # ── ソース別サマリー集計用 ──────────────────────
+    # { source_name: {fetched, no_date, out_of_range, saved} }
+    summary: dict[str, dict[str, int]] = {}
+
+    def _merge(source: str, events: list[Event], no_date: int, out_of_range: int) -> None:
+        saved = 0
+        for ev in events:
+            if ev.source_url not in seen_urls:
+                seen_urls.add(ev.source_url)
+                all_events.append(ev)
+                saved += 1
+        summary[source] = {
+            "no_date":      no_date,
+            "out_of_range": out_of_range,
+            "saved":        saved,
+            "dup_skipped":  len(events) - saved,
+        }
+
+    # ── 盛岡市公式 ──────────────────────────────────
+    try:
+        morioka_events, nd, oor = _scrape_morioka_city(today, cutoff)
+        _merge("盛岡市公式", morioka_events, nd, oor)
+    except Exception as e:
+        logger.error(f"[盛岡市] スクレイピング中に予期しないエラー: {e}")
+        summary["盛岡市公式"] = {"no_date": 0, "out_of_range": 0, "saved": 0, "dup_skipped": 0}
+
+    # ── fam-net ─────────────────────────────────────
+    try:
+        fam_events, nd, oor = fam_net.scrape(today, cutoff)
+        _merge("fam-net", fam_events, nd, oor)
+    except Exception as e:
+        logger.error(f"[fam-net] スクレイピング中に予期しないエラー: {e}")
+        summary["fam-net"] = {"no_date": 0, "out_of_range": 0, "saved": 0, "dup_skipped": 0}
+
+    # ── 集計ログ ─────────────────────────────────────
+    logger.info(f"=== 全ソース集計 (対象期間: {today} 〜 {cutoff}) ===")
+    total_saved = 0
+    for source, s in summary.items():
+        dup_part = f"  | 重複除外: {s['dup_skipped']} 件" if s["dup_skipped"] else ""
+        logger.info(
+            f"  [{source}]"
+            f"  保存対象: {s['saved']} 件"
+            f"  | 日付不明: {s['no_date']} 件"
+            f"  | 期間外: {s['out_of_range']} 件"
+            + dup_part
+        )
+        total_saved += s["saved"]
+    logger.info(f"  [合計] 保存対象: {total_saved} 件")
+
+    return all_events

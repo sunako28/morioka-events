@@ -73,8 +73,9 @@ export default function RootLayout({
             </div>
           </div>
           <div className="border-t border-white/10">
-            <div className="max-w-7xl mx-auto px-8 py-4 text-[11px] text-white/30 text-center">
-              出典：盛岡市公式ウェブサイト
+            <div className="max-w-7xl mx-auto px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-1 text-[11px] text-white/30">
+              <span>出典：盛岡市公式ウェブサイト</span>
+              <span>毎日午前7時頃に自動更新</span>
             </div>
           </div>
         </footer>

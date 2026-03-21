@@ -21,32 +21,47 @@ function getEventsForDate(events: Event[], dateStr: string): Event[] {
   });
 }
 
-
 function MonthNav({
   label,
   onPrev,
   onNext,
+  showTodayBtn,
+  onToday,
 }: {
   label: string;
   onPrev: () => void;
   onNext: () => void;
+  showTodayBtn: boolean;
+  onToday: () => void;
 }) {
   return (
-    <div className="flex items-center justify-center gap-10 py-5">
+    <div className="flex items-center justify-between py-5 px-1">
       <button
         onClick={onPrev}
         aria-label="前の月"
-        className="w-8 h-8 flex items-center justify-center text-blue-950 hover:text-blue-600 transition-colors text-xl select-none"
+        className="w-10 h-10 flex items-center justify-center text-blue-950 hover:text-blue-600 hover:bg-white rounded-xl transition-colors text-xl select-none"
       >
         ←
       </button>
-      <span className="text-blue-950 font-bold text-2xl tracking-[0.18em] tabular-nums">
-        {label}
-      </span>
+
+      <div className="flex items-center gap-3">
+        <span className="text-blue-950 font-bold text-2xl tracking-[0.18em] tabular-nums">
+          {label}
+        </span>
+        {showTodayBtn && (
+          <button
+            onClick={onToday}
+            className="text-xs text-blue-700 border border-blue-300 rounded-full px-3 py-1 hover:bg-blue-50 transition-colors"
+          >
+            今日
+          </button>
+        )}
+      </div>
+
       <button
         onClick={onNext}
         aria-label="次の月"
-        className="w-8 h-8 flex items-center justify-center text-blue-950 hover:text-blue-600 transition-colors text-xl select-none"
+        className="w-10 h-10 flex items-center justify-center text-blue-950 hover:text-blue-600 hover:bg-white rounded-xl transition-colors text-xl select-none"
       >
         →
       </button>
@@ -57,9 +72,11 @@ function MonthNav({
 export default function MonthCalendar({ events }: Props) {
   const today = new Date();
   const todayStr = today.toISOString().split("T")[0];
+  const todayYear = today.getFullYear();
+  const todayMonth = today.getMonth();
 
-  const [year, setYear] = useState(today.getFullYear());
-  const [month, setMonth] = useState(today.getMonth());
+  const [year, setYear] = useState(todayYear);
+  const [month, setMonth] = useState(todayMonth);
   const [selectedDate, setSelectedDate] = useState(todayStr);
   const [modalDate, setModalDate] = useState<string | null>(null);
 
@@ -71,6 +88,14 @@ export default function MonthCalendar({ events }: Props) {
     if (month === 11) { setMonth(0); setYear((y) => y + 1); }
     else setMonth((m) => m + 1);
   };
+  const goToToday = () => {
+    setYear(todayYear);
+    setMonth(todayMonth);
+    setSelectedDate(todayStr);
+    setModalDate(todayStr);
+  };
+
+  const isCurrentMonth = year === todayYear && month === todayMonth;
 
   // Monday-first offset
   const firstDow = new Date(year, month, 1).getDay(); // 0=Sun
@@ -98,15 +123,21 @@ export default function MonthCalendar({ events }: Props) {
       )}
 
       {/* ── Calendar container ── */}
-      <div className="bg-gray-100 rounded-3xl px-5 pt-2 pb-5">
-        <MonthNav label={monthLabel} onPrev={prevMonth} onNext={nextMonth} />
+      <div className="bg-gray-100 rounded-3xl px-5 pt-2 pb-6">
+        <MonthNav
+          label={monthLabel}
+          onPrev={prevMonth}
+          onNext={nextMonth}
+          showTodayBtn={!isCurrentMonth}
+          onToday={goToToday}
+        />
 
         {/* Weekday headers */}
-        <div className="grid grid-cols-7 mb-1.5">
+        <div className="grid grid-cols-7 mb-2">
           {WEEKDAYS.map((w, i) => (
             <div
               key={w}
-              className={`text-center text-xs font-medium py-2 ${
+              className={`text-center text-xs font-semibold py-2 ${
                 i === 6 ? "text-red-500" : "text-gray-400"
               }`}
             >
@@ -122,7 +153,7 @@ export default function MonthCalendar({ events }: Props) {
               return (
                 <div
                   key={`empty-${i}`}
-                  className="rounded-xl bg-white/30 min-h-[130px]"
+                  className="rounded-xl bg-white/30 min-h-[140px]"
                 />
               );
             }
@@ -141,24 +172,33 @@ export default function MonthCalendar({ events }: Props) {
                   setSelectedDate(dateStr);
                   setModalDate(dateStr);
                 }}
-                className={`bg-white rounded-xl p-2.5 min-h-[130px] cursor-pointer transition-all ${
+                className={`rounded-xl p-3 min-h-[140px] cursor-pointer transition-all ${
                   isSelected
-                    ? "ring-2 ring-blue-500 ring-offset-1"
-                    : "hover:shadow-md"
+                    ? "bg-white ring-2 ring-blue-500 ring-offset-1"
+                    : isToday
+                    ? "bg-blue-50 hover:shadow-md"
+                    : "bg-white hover:shadow-md"
                 }`}
               >
                 {/* Day number */}
-                <p
-                  className={`text-sm font-bold leading-none mb-2 ${
-                    isToday
-                      ? "text-blue-500"
-                      : isSun
-                      ? "text-red-500"
-                      : "text-blue-950"
-                  }`}
-                >
-                  {String(day).padStart(2, "0")}
-                </p>
+                <div className="flex items-center gap-1 mb-2">
+                  <p
+                    className={`text-base font-bold leading-none ${
+                      isToday
+                        ? "text-blue-600"
+                        : isSun
+                        ? "text-red-500"
+                        : "text-blue-950"
+                    }`}
+                  >
+                    {String(day).padStart(2, "0")}
+                  </p>
+                  {isToday && (
+                    <span className="text-[9px] font-bold text-white bg-blue-500 rounded-full px-1.5 py-0.5 leading-none">
+                      今日
+                    </span>
+                  )}
+                </div>
 
                 {/* Events in cell */}
                 <div className="space-y-1.5">
@@ -169,7 +209,7 @@ export default function MonthCalendar({ events }: Props) {
                       onClick={(e) => e.stopPropagation()}
                       className="block group"
                     >
-                      <p className="text-[11px] leading-snug text-gray-700 line-clamp-2 group-hover:text-blue-700 transition-colors">
+                      <p className="text-xs leading-snug text-gray-700 line-clamp-2 group-hover:text-blue-700 transition-colors">
                         {event.title}
                       </p>
                       {event.category && (
@@ -178,7 +218,7 @@ export default function MonthCalendar({ events }: Props) {
                     </Link>
                   ))}
                   {dayEvents.length > 3 && (
-                    <p className="text-[10px] text-blue-400">
+                    <p className="text-[10px] text-blue-500 font-medium">
                       他 {dayEvents.length - 3} 件
                     </p>
                   )}
@@ -188,11 +228,17 @@ export default function MonthCalendar({ events }: Props) {
           })}
         </div>
 
-        <MonthNav label={monthLabel} onPrev={prevMonth} onNext={nextMonth} />
+        <MonthNav
+          label={monthLabel}
+          onPrev={prevMonth}
+          onNext={nextMonth}
+          showTodayBtn={!isCurrentMonth}
+          onToday={goToToday}
+        />
       </div>
 
       {/* ── Hint ── */}
-      <p className="mt-4 text-center text-xs text-gray-400">
+      <p className="mt-4 text-center text-sm text-gray-400">
         日付をクリックすると、その日のイベントを確認できます
       </p>
     </div>

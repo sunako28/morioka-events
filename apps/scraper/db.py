@@ -7,7 +7,7 @@ from supabase import create_client, Client
 from logger import get_logger
 
 if TYPE_CHECKING:
-    from scraper import Event
+    from models import Event
 
 logger = get_logger(__name__)
 
