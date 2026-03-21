@@ -13,13 +13,21 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ja">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="bg-white text-gray-900 min-h-screen flex flex-col">
         {/* Header */}
-        <header className="border-b border-gray-200">
-          <div className="max-w-7xl mx-auto px-8 h-12 flex items-center justify-center">
+        <header className="bg-[#2D6A4F]">
+          <div className="max-w-7xl mx-auto px-8 h-14 flex items-center justify-center">
             <a
               href="/"
-              className="text-xs font-bold text-blue-950 tracking-[0.25em] uppercase hover:text-blue-700 transition-colors"
+              className="text-sm font-bold text-white tracking-[0.25em] uppercase hover:text-white/80 transition-colors"
             >
               盛岡イベント情報
             </a>
@@ -32,7 +40,7 @@ export default function RootLayout({
         </main>
 
         {/* Footer */}
-        <footer className="bg-blue-950 text-white mt-auto">
+        <footer className="bg-[#163529] text-white mt-auto">
           <div className="max-w-7xl mx-auto px-8 py-12 grid grid-cols-2 sm:grid-cols-4 gap-10">
             <div>
               <p className="text-[10px] font-semibold text-white/50 uppercase tracking-widest mb-4">

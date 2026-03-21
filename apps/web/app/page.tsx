@@ -54,14 +54,14 @@ export default async function HomePage() {
         {/* 操作説明 */}
         <div className="flex items-center gap-3 mt-4">
           <div className="flex items-center gap-2 text-sm text-gray-700">
-            <span className="w-5 h-5 flex items-center justify-center bg-blue-950 text-white text-xs font-bold rounded-full shrink-0">
+            <span className="w-5 h-5 flex items-center justify-center bg-[#2D6A4F] text-white text-xs font-bold rounded-full shrink-0">
               1
             </span>
             <span>日付を選ぶ</span>
           </div>
           <span className="text-gray-300 text-base select-none">→</span>
           <div className="flex items-center gap-2 text-sm text-gray-700">
-            <span className="w-5 h-5 flex items-center justify-center bg-blue-950 text-white text-xs font-bold rounded-full shrink-0">
+            <span className="w-5 h-5 flex items-center justify-center bg-[#2D6A4F] text-white text-xs font-bold rounded-full shrink-0">
               2
             </span>
             <span>イベントを確認する</span>

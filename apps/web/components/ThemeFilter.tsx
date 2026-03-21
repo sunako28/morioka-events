@@ -225,7 +225,7 @@ function FilteredList({
   return (
     <div>
       <div className="flex items-center justify-between mb-5">
-        <p className="text-base font-bold text-blue-950">
+        <p className="text-base font-bold text-[#2D6A4F]">
           {label}
           <span className="text-sm font-normal text-gray-400 ml-2">
             {events.length}件
@@ -284,7 +284,7 @@ function EventCard({ event }: { event: Event }) {
           </span>
         )}
         {event.category && (
-          <span className="text-[11px] text-blue-700 bg-blue-50 border border-blue-200 rounded-full px-2 py-0.5">
+          <span className="text-[11px] text-[#2D6A4F] bg-[#2D6A4F]/10 border border-[#2D6A4F]/20 rounded-full px-2 py-0.5">
             {event.category}
           </span>
         )}
@@ -305,7 +305,7 @@ function EventCard({ event }: { event: Event }) {
       <div className="flex gap-2">
         <Link
           href={`/events/${event.id}`}
-          className="flex-1 text-center text-xs font-medium text-white bg-blue-950 rounded-lg px-3 py-2 hover:bg-blue-800 transition-colors"
+          className="flex-1 text-center text-xs font-medium text-white bg-[#2D6A4F] rounded-lg px-3 py-2 hover:bg-[#1f4d39] transition-colors"
         >
           詳細を見る
         </Link>
@@ -314,7 +314,7 @@ function EventCard({ event }: { event: Event }) {
             href={officialUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 text-center text-xs text-blue-700 border border-blue-200 rounded-lg px-3 py-2 hover:bg-blue-50 transition-colors"
+            className="flex-1 text-center text-xs text-[#2D6A4F] border border-[#2D6A4F]/30 rounded-lg px-3 py-2 hover:bg-[#2D6A4F]/5 transition-colors"
           >
             公式サイトで見る
           </a>
