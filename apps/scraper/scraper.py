@@ -1,5 +1,7 @@
 import calendar as cal_module
+import os
 import re
+import sys
 import time
 import urllib.parse
 from datetime import datetime, date
@@ -17,6 +19,23 @@ from models import Event
 __all__ = ["Event", "scrape_events"]
 
 logger = get_logger(__name__)
+
+# GitHub Actions 上では CI=true が自動でセットされる
+_CI = os.environ.get("CI") == "true"
+
+
+def _gha_group(name: str) -> None:
+    """GitHub Actions のロググループを開く（ローカル実行では何もしない）。"""
+    if _CI:
+        sys.stdout.flush()
+        print(f"::group::{name}", flush=True)
+
+
+def _gha_endgroup() -> None:
+    """GitHub Actions のロググループを閉じる（ローカル実行では何もしない）。"""
+    if _CI:
+        sys.stdout.flush()
+        print("::endgroup::", flush=True)
 
 BASE_URL = "https://www.city.morioka.iwate.jp"
 JST = ZoneInfo("Asia/Tokyo")
@@ -315,22 +334,28 @@ def scrape_events() -> list[Event]:
         }
 
     # ── 盛岡市公式 ──────────────────────────────────
+    _gha_group("盛岡市公式 詳細ログ")
     try:
         morioka_events, nd, oor = _scrape_morioka_city(today, cutoff)
         _merge("盛岡市公式", morioka_events, nd, oor)
     except Exception as e:
         logger.error(f"[盛岡市] スクレイピング中に予期しないエラー: {e}")
         summary["盛岡市公式"] = {"no_date": 0, "out_of_range": 0, "saved": 0, "dup_skipped": 0}
+    finally:
+        _gha_endgroup()
 
     # ── fam-net ─────────────────────────────────────
+    _gha_group("fam-net 詳細ログ")
     try:
         fam_events, nd, oor = fam_net.scrape(today, cutoff)
         _merge("fam-net", fam_events, nd, oor)
     except Exception as e:
         logger.error(f"[fam-net] スクレイピング中に予期しないエラー: {e}")
         summary["fam-net"] = {"no_date": 0, "out_of_range": 0, "saved": 0, "dup_skipped": 0}
+    finally:
+        _gha_endgroup()
 
-    # ── 集計ログ ─────────────────────────────────────
+    # ── 集計ログ（グループ外 → Actions で常時表示） ──
     logger.info(f"=== 全ソース集計 (対象期間: {today} 〜 {cutoff}) ===")
     total_saved = 0
     for source, s in summary.items():
