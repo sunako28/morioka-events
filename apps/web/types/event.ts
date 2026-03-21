@@ -9,6 +9,7 @@ export type Event = {
   category: string | null;
   source_url: string;
   source_site: string;
+  detail_url: string | null;
   scraped_at: string;
   updated_at: string;
 };

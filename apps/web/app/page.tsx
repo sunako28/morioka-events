@@ -5,20 +5,36 @@ import MonthCalendar from "@/components/MonthCalendar";
 export const revalidate = 3600;
 
 async function getUpcomingEvents(): Promise<Event[]> {
-  const today = new Date().toISOString().split("T")[0];
+  // JST（UTC+9）で今日の日付を取得し、JST midnight を基準に比較する。
+  // スクレイパーが "YYYY-MM-DDT00:00:00+09:00" で保存しているため、
+  // UTC で比較すると 9 時間分ずれて当日イベントが欠落する。
+  const todayJST = new Date(Date.now() + 9 * 60 * 60 * 1000)
+    .toISOString()
+    .split("T")[0];
 
   const { data, error } = await supabase
     .from("events")
     .select("*")
-    .gte("start_date", today)
+    // start_date ではなく end_date で絞ることで、
+    // 開始日が過去・終了日が未来の「開催中」イベントも取得できる。
+    .gte("end_date", `${todayJST}T00:00:00+09:00`)
     .order("start_date", { ascending: true });
 
   if (error) {
-    console.error("イベント取得エラー:", error);
+    console.error("イベント取得エラー:", error.message);
     return [];
   }
 
-  return data ?? [];
+  const events = data ?? [];
+  console.log(
+    `[getUpcomingEvents] 取得件数: ${events.length}`,
+    events.slice(0, 3).map((e) => ({
+      source_site: e.source_site,
+      title: e.title.slice(0, 30),
+      start_date: e.start_date.split("T")[0],
+    }))
+  );
+  return events;
 }
 
 export default async function HomePage() {

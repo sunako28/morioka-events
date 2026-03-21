@@ -21,6 +21,16 @@ function getEventsForDate(events: Event[], dateStr: string): Event[] {
   });
 }
 
+// カレンダーセルでの長期イベント判定閾値（この日数以上を長期扱い）
+const CELL_LONG_TERM_DAYS = 7;
+
+function isCellLongTerm(event: Event): boolean {
+  const s = new Date(toDateStr(event.start_date));
+  const e = new Date(toDateStr(event.end_date));
+  const days = Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24));
+  return days >= CELL_LONG_TERM_DAYS;
+}
+
 function MonthNav({
   label,
   onPrev,
@@ -160,6 +170,8 @@ export default function MonthCalendar({ events }: Props) {
 
             const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
             const dayEvents = getEventsForDate(events, dateStr);
+            const cellRegular = dayEvents.filter((e) => !isCellLongTerm(e));
+            const cellLongTerm = dayEvents.filter((e) => isCellLongTerm(e));
             const isToday = dateStr === todayStr;
             const isSelected = dateStr === selectedDate;
             const dow = (firstDowMon + day - 1) % 7;
@@ -202,7 +214,8 @@ export default function MonthCalendar({ events }: Props) {
 
                 {/* Events in cell */}
                 <div className="space-y-1.5">
-                  {dayEvents.slice(0, 3).map((event) => (
+                  {/* 通常イベント（7日未満）: タイトル表示、最大3件 */}
+                  {cellRegular.slice(0, 3).map((event) => (
                     <Link
                       key={event.id}
                       href={`/events/${event.id}`}
@@ -217,9 +230,17 @@ export default function MonthCalendar({ events }: Props) {
                       )}
                     </Link>
                   ))}
-                  {dayEvents.length > 3 && (
+                  {cellRegular.length > 3 && (
                     <p className="text-[10px] text-blue-500 font-medium">
-                      他 {dayEvents.length - 3} 件
+                      他 {cellRegular.length - 3} 件
+                    </p>
+                  )}
+                  {/* 長期イベント（7日以上）: 件数サマリーのみ */}
+                  {cellLongTerm.length > 0 && (
+                    <p className="text-[10px] text-amber-600 font-medium">
+                      {cellLongTerm.length === 1
+                        ? "長期イベントあり"
+                        : `長期イベント ${cellLongTerm.length}件`}
                     </p>
                   )}
                 </div>

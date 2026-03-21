@@ -168,8 +168,39 @@ def _parse_section_year(h4_text: str, fallback_year: int) -> int:
     return fallback_year
 
 
+_PRIORITY_KEYWORDS = ["詳しく", "公式", "check"]
+
+
+def _extract_official_link(content: Tag) -> Optional[str]:
+    """
+    accordion_content 内から公式外部リンクを取得する。
+    優先順位:
+      1. テキストに「詳しく」「公式」「check」を含む外部リンク
+      2. 上記なければ最初に見つかった外部リンク
+    fam-net ドメイン・javascript: は除外。
+    """
+    priority: Optional[str] = None
+    fallback: Optional[str] = None
+
+    for a in content.find_all("a", href=True):
+        href: str = a["href"].strip()
+        # http/https のみ許可
+        if not href.startswith(("http://", "https://")):
+            continue
+        # fam-net 自身のリンクは除外
+        if "fam-net.com" in href:
+            continue
+        text = a.get_text(strip=True).lower()
+        if priority is None and any(kw in text or kw in href.lower() for kw in _PRIORITY_KEYWORDS):
+            priority = href
+        if fallback is None:
+            fallback = href
+
+    return priority or fallback
+
+
 def _parse_accordion(acc: Tag) -> dict:
-    """accordion div からタイトル・説明・会場・UUID を抽出。"""
+    """accordion div からタイトル・説明・会場・UUID・公式リンクを抽出。"""
     # UUID → source_url の suffix
     inp = acc.find("input", class_="accordion_check")
     uid = inp["id"] if inp and inp.get("id") else None
@@ -181,6 +212,7 @@ def _parse_accordion(acc: Tag) -> dict:
     content = acc.find("div", class_="accordion_content")
     description = None
     venue = None
+    detail_url = None
 
     if content:
         # 最初の <p> を説明文に（最大500文字）
@@ -199,7 +231,10 @@ def _parse_accordion(acc: Tag) -> dict:
                     venue = value_txt[:200]
                     break
 
-    return {"uid": uid, "title": title, "description": description, "venue": venue}
+        # 公式外部リンクを取得
+        detail_url = _extract_official_link(content)
+
+    return {"uid": uid, "title": title, "description": description, "venue": venue, "detail_url": detail_url}
 
 
 def _parse_page(soup: BeautifulSoup, today: date) -> list[dict]:
@@ -293,6 +328,7 @@ def scrape(today: date, cutoff: date) -> tuple[list[Event], int, int]:
         source_url = f"{LIST_URL}#{uid}" if uid else LIST_URL
         title = raw.get("title") or source_url
 
+        detail_url = raw.get("detail_url")
         events.append(Event(
             title=title,
             description=raw.get("description"),
@@ -303,8 +339,12 @@ def scrape(today: date, cutoff: date) -> tuple[list[Event], int, int]:
             category=None,
             source_url=source_url,
             source_site=SOURCE_SITE,
+            detail_url=detail_url,
         ))
-        logger.info(f"[fam-net] 取得成功: {title!r} ({start_d} 〜 {end_d})")
+        logger.info(
+            f"[fam-net] 取得成功: {title!r} ({start_d} 〜 {end_d})"
+            + (f" detail_url={detail_url}" if detail_url else "")
+        )
 
     logger.info(
         f"[fam-net] スクレイピング完了:\n"

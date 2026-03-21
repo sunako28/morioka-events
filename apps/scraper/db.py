@@ -40,6 +40,7 @@ def upsert_events(events: "list[Event]") -> tuple[int, int]:
                 "category": event.category,
                 "source_url": event.source_url,
                 "source_site": event.source_site,
+                "detail_url": event.detail_url,
                 "scraped_at": now,
             }
             client.table("events").upsert(

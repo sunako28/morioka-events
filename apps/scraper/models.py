@@ -14,3 +14,4 @@ class Event:
     category: Optional[str]
     source_url: str
     source_site: str = "unknown"
+    detail_url: Optional[str] = None
