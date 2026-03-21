@@ -65,12 +65,46 @@ npm run dev
 
 ### 5. Vercel へのデプロイ
 
-1. [Vercel](https://vercel.com) でリポジトリをインポート
-2. **Root Directory** を `apps/web` に設定
-3. 環境変数を設定：
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-4. デプロイ実行
+#### 接続・初回デプロイ手順
+
+1. [Vercel](https://vercel.com) にログインし、「Add New Project」
+2. GitHub リポジトリをインポート
+3. 以下の設定を行う：
+
+| 設定項目 | 値 |
+|---|---|
+| **Root Directory** | `apps/web` |
+| Framework Preset | Next.js（自動検出） |
+| Build Command | `npm run build`（デフォルトのまま） |
+| Output Directory | `.next`（デフォルトのまま） |
+| Install Command | `npm install`（デフォルトのまま） |
+
+4. **Environment Variables** を追加する（実値は Supabase → Settings → API で確認）：
+
+| 変数名 | 説明 |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase の Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 読み取り専用の anon キー |
+
+> ⚠️ `SUPABASE_SERVICE_ROLE_KEY` は絶対に Vercel に追加しない。フロント側は anon キーのみを使う。
+
+5. 「Deploy」を実行
+
+#### デプロイ前のセキュリティ確認
+
+- [ ] Vercel の Environment Variables に `SERVICE_ROLE` が含まれていないこと
+- [ ] `NEXT_PUBLIC_` に設定する値が anon キーのみであること
+- [ ] `apps/web/.env` や `.env.local` が Git にコミットされていないこと
+- [ ] Supabase の RLS（Row Level Security）が有効になっており、anon ロールは読み取り専用であること
+
+#### デプロイ後の動作確認
+
+- [ ] トップページ（`/`）が表示される
+- [ ] 月間カレンダーにイベントが表示される（Supabase からデータが取れている）
+- [ ] 日付セルをクリックするとその日のイベント一覧が出る
+- [ ] 「公式サイトで見る」リンクが正しい URL に飛ぶ
+- [ ] ブラウザの DevTools → Network タブで `service_role` や強権限のキーがリクエストヘッダーに出ていないこと
+- [ ] 月切替（← →）が動作する
 
 ## 環境変数一覧
 

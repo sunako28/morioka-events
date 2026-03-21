@@ -26,13 +26,12 @@ export default async function HomePage() {
 
   return (
     <div>
-      {/* Page title */}
-      <div className="text-center mb-10">
-        <h1 className="text-3xl font-bold text-blue-950 tracking-[0.2em] uppercase">
-          Schedule
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold text-blue-950">
+          盛岡のイベントを日付で探す
         </h1>
-        <p className="text-[11px] tracking-[0.3em] text-gray-400 mt-1.5 uppercase">
-          Monthly Lineup
+        <p className="text-sm text-gray-500 mt-2">
+          日付を選ぶと、その日に開催されるイベントが見つかります
         </p>
       </div>
 

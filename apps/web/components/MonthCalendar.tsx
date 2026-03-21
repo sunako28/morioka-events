@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { Event } from "@/types/event";
+import EventDayModal from "./EventDayModal";
 
 type Props = { events: Event[] };
 
@@ -20,20 +21,6 @@ function getEventsForDate(events: Event[], dateStr: string): Event[] {
   });
 }
 
-function formatDisplayDate(dateStr: string): string {
-  const d = new Date(dateStr + "T00:00:00");
-  const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
-  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${weekdays[d.getDay()]}）`;
-}
-
-function formatDateRange(start: string, end: string): string {
-  const s = new Date(start);
-  const e = new Date(end);
-  const fmt = (d: Date) =>
-    `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
-  if (s.toDateString() === e.toDateString()) return fmt(s);
-  return `${fmt(s)} 〜 ${fmt(e)}`;
-}
 
 function MonthNav({
   label,
@@ -74,6 +61,7 @@ export default function MonthCalendar({ events }: Props) {
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
   const [selectedDate, setSelectedDate] = useState(todayStr);
+  const [modalDate, setModalDate] = useState<string | null>(null);
 
   const prevMonth = () => {
     if (month === 0) { setMonth(11); setYear((y) => y - 1); }
@@ -96,10 +84,19 @@ export default function MonthCalendar({ events }: Props) {
   while (cells.length % 7 !== 0) cells.push(null);
 
   const monthLabel = `${String(month + 1).padStart(2, "0")}.${year}`;
-  const selectedDayEvents = getEventsForDate(events, selectedDate);
+  const modalEvents = modalDate ? getEventsForDate(events, modalDate) : [];
 
   return (
     <div>
+      {/* ── Modal ── */}
+      {modalDate && (
+        <EventDayModal
+          date={modalDate}
+          events={modalEvents}
+          onClose={() => setModalDate(null)}
+        />
+      )}
+
       {/* ── Calendar container ── */}
       <div className="bg-gray-100 rounded-3xl px-5 pt-2 pb-5">
         <MonthNav label={monthLabel} onPrev={prevMonth} onNext={nextMonth} />
@@ -140,7 +137,10 @@ export default function MonthCalendar({ events }: Props) {
             return (
               <div
                 key={day}
-                onClick={() => setSelectedDate(dateStr)}
+                onClick={() => {
+                  setSelectedDate(dateStr);
+                  setModalDate(dateStr);
+                }}
                 className={`bg-white rounded-xl p-2.5 min-h-[130px] cursor-pointer transition-all ${
                   isSelected
                     ? "ring-2 ring-blue-500 ring-offset-1"
@@ -191,71 +191,10 @@ export default function MonthCalendar({ events }: Props) {
         <MonthNav label={monthLabel} onPrev={prevMonth} onNext={nextMonth} />
       </div>
 
-      {/* ── Selected day events ── */}
-      <div className="mt-10">
-        <div className="flex items-baseline gap-3 mb-5 pb-4 border-b border-gray-100">
-          <h2 className="text-base font-semibold text-blue-950">
-            {formatDisplayDate(selectedDate)}
-          </h2>
-          <span className="text-sm text-gray-400">
-            {selectedDayEvents.length > 0
-              ? `${selectedDayEvents.length} 件`
-              : "イベントなし"}
-          </span>
-        </div>
-
-        {selectedDayEvents.length === 0 ? (
-          <div className="py-14 text-center text-sm text-gray-400 bg-gray-50 rounded-2xl">
-            この日に開催しているイベントはありません
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {selectedDayEvents.map((event) => (
-              <div
-                key={event.id}
-                className="bg-white border border-gray-200 rounded-xl hover:border-blue-300 hover:shadow-sm transition-all flex flex-col"
-              >
-                <Link href={`/events/${event.id}`} className="block p-5 flex-1">
-                  {event.category && (
-                    <span className="inline-block text-[11px] text-blue-700 bg-blue-50 border border-blue-200 rounded-full px-2.5 py-0.5 mb-3">
-                      {event.category}
-                    </span>
-                  )}
-                  <h3 className="text-sm font-bold text-gray-900 leading-snug mb-3">
-                    {event.title}
-                  </h3>
-                  <div className="space-y-1.5 text-xs">
-                    <p>
-                      <span className="text-gray-400 mr-1.5">日程</span>
-                      <span className="text-gray-700">
-                        {formatDateRange(event.start_date, event.end_date)}
-                      </span>
-                    </p>
-                    {event.venue && (
-                      <p>
-                        <span className="text-gray-400 mr-1.5">会場</span>
-                        <span className="text-gray-700">{event.venue}</span>
-                      </p>
-                    )}
-                  </div>
-                </Link>
-                {event.source_url && (
-                  <div className="px-5 pb-4 pt-3 border-t border-gray-100">
-                    <a
-                      href={event.source_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block text-center text-xs text-blue-700 border border-blue-200 rounded-lg px-3 py-2 hover:bg-blue-50 transition-colors"
-                    >
-                      公式サイトで見る
-                    </a>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      {/* ── Hint ── */}
+      <p className="mt-4 text-center text-xs text-gray-400">
+        日付をクリックすると、その日のイベントを確認できます
+      </p>
     </div>
   );
 }
