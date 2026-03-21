@@ -1,3 +1,4 @@
+import calendar as cal_module
 import re
 import time
 import urllib.parse
@@ -50,6 +51,18 @@ class Event:
     category: Optional[str]
     source_url: str
     source_site: str = "盛岡市公式"
+
+
+def _add_months(d: date, months: int) -> date:
+    """
+    日付に月数を加算する。月末をまたぐ場合はその月の末日に丸める。
+    例: 1月31日 + 2ヶ月 → 3月31日
+    """
+    month = d.month + months
+    year = d.year + (month - 1) // 12
+    month = (month - 1) % 12 + 1
+    day = min(d.day, cal_module.monthrange(year, month)[1])
+    return date(year, month, day)
 
 
 def _get(url: str) -> Optional[BeautifulSoup]:
@@ -211,37 +224,60 @@ def _scrape_detail(url: str) -> Optional[dict]:
     }
 
 
-def scrape_events(limit: Optional[int] = None) -> list[Event]:
+def _is_in_range(start_d: date, end_d: date, today: date, cutoff: date) -> bool:
+    """
+    保存対象かどうかを判定する。
+    条件: end_date >= today かつ start_date <= cutoff
+    """
+    return end_d >= today and start_d <= cutoff
+
+
+def scrape_events() -> list[Event]:
+    """
+    全カテゴリページからイベントをスクレイピングし、
+    今日〜2ヶ月先の範囲内のものだけを返す。
+    """
     events: list[Event] = []
     seen_urls: set[str] = set()
-    skipped_past = 0
+
     today = datetime.now(JST).date()
+    cutoff = _add_months(today, 2)
+
+    total_fetched = 0      # 詳細ページ取得試行数（URL単位）
+    skipped_no_date = 0    # 日付不明・取得失敗でスキップ
+    skipped_out_of_range = 0  # 期間外で除外
+
+    logger.info(f"対象期間: {today} 〜 {cutoff}")
 
     for category_name, category_url in CATEGORY_PAGES:
-        if limit and len(events) >= limit:
-            break
         logger.info(f"カテゴリページ取得: [{category_name}] {category_url}")
         detail_urls = _collect_event_links(category_url)
         logger.info(f"  → {len(detail_urls)} 件のリンクを取得")
         time.sleep(REQUEST_INTERVAL)
 
         for url in detail_urls:
-            if limit and len(events) >= limit:
-                break
             if url in seen_urls:
                 continue
             seen_urls.add(url)
+            total_fetched += 1
 
             logger.info(f"  詳細取得: {url}")
             detail = _scrape_detail(url)
+            time.sleep(REQUEST_INTERVAL)
+
             if detail is None:
-                time.sleep(REQUEST_INTERVAL)
+                skipped_no_date += 1
                 continue
 
-            if detail["end_date"].date() < today:
-                skipped_past += 1
-                logger.info(f"  スキップ（過去イベント）: {detail.get('title') or url} ({detail['end_date'].date()})")
-                time.sleep(REQUEST_INTERVAL)
+            start_d = detail["start_date"].date()
+            end_d = detail["end_date"].date()
+
+            if not _is_in_range(start_d, end_d, today, cutoff):
+                skipped_out_of_range += 1
+                logger.info(
+                    f"  スキップ（期間外）: {detail.get('title') or url}"
+                    f" ({start_d} 〜 {end_d})"
+                )
                 continue
 
             title = detail.get("title") or url
@@ -255,8 +291,14 @@ def scrape_events(limit: Optional[int] = None) -> list[Event]:
                 category=category_name,
                 source_url=url,
             ))
-            logger.info(f"  取得成功: {title} ({detail['start_date'].date()})")
-            time.sleep(REQUEST_INTERVAL)
+            logger.info(f"  取得成功: {title} ({start_d} 〜 {end_d})")
 
-    logger.info(f"スクレイピング完了: 取得={len(events)}件, 過去スキップ={skipped_past}件")
+    logger.info(
+        f"スクレイピング完了:\n"
+        f"  総取得件数        : {total_fetched} 件\n"
+        f"  日付不明・取得失敗: {skipped_no_date} 件\n"
+        f"  期間外で除外      : {skipped_out_of_range} 件\n"
+        f"  最終保存対象      : {len(events)} 件\n"
+        f"  対象期間          : {today} 〜 {cutoff}"
+    )
     return events

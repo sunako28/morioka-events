@@ -13,9 +13,9 @@ logger = get_logger(__name__)
 def main() -> None:
     logger.info("=== スクレイピング開始 ===")
 
-    events = scrape_events(limit=10)
+    events = scrape_events()
     if not events:
-        logger.warning("取得イベントが0件でした")
+        logger.warning("保存対象のイベントが0件でした")
         sys.exit(0)
 
     logger.info("--- 取得データサンプル（最大3件）---")

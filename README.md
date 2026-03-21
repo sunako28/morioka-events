@@ -52,12 +52,16 @@ npm run dev
 # http://localhost:3000 で確認
 ```
 
-### 4. GitHub リポジトリの設定
+### 4. GitHub Secrets の登録
 
-1. GitHubリポジトリを作成し、コードをpush
-2. Settings → Secrets and variables → Actions で以下を登録：
-   - `SUPABASE_URL`：SupabaseのProject URL
-   - `SUPABASE_SERVICE_ROLE_KEY`：service_roleキー
+リポジトリの **Settings → Secrets and variables → Actions** を開き、以下を登録する。
+
+| Secret 名 | 値 | 取得元 |
+|---|---|---|
+| `SUPABASE_URL` | Supabase の Project URL | Supabase → Settings → API |
+| `SUPABASE_SERVICE_ROLE_KEY` | service_role キー | Supabase → Settings → API |
+
+> ⚠️ `service_role` キーは書き込み権限を持つ。外部に漏れないよう `.env` ファイルは絶対にコミットしない。
 
 ### 5. Vercel へのデプロイ
 
@@ -84,10 +88,46 @@ npm run dev
 | `NEXT_PUBLIC_SUPABASE_URL` | SupabaseのProject URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 読み取り専用のanonキー |
 
-## GitHub Actions
+## GitHub Actions による自動実行
 
-- 毎日07:00 JST に自動でスクレイピングを実行
-- GitHub ActionsのUIから手動実行も可能（workflow_dispatch）
+### スケジュール
+
+| 実行タイミング | cron 式 | 備考 |
+|---|---|---|
+| 毎日 07:00 JST | `0 22 * * *` (UTC) | UTC は JST − 9時間 |
+
+### 手動実行
+
+GitHub リポジトリの **Actions → Scrape Events → Run workflow** から手動実行できる。
+
+### 実行ログの確認
+
+Actions 実行後のログで以下を確認する。
+
+```
+スクレイピング完了:
+  総取得件数        : XX 件   ← 詳細ページを開いた数
+  日付不明・取得失敗: XX 件   ← パース失敗 / HTTP エラー
+  期間外で除外      : XX 件   ← 過去 or 2ヶ月超のイベント
+  最終保存対象      : XX 件   ← Supabase に upsert した数
+  対象期間          : YYYY-MM-DD 〜 YYYY-MM-DD
+```
+
+### データ更新ルール
+
+- 保存対象は **実行日当日〜2ヶ月先** のイベントのみ
+- 判定条件: `end_date >= today` かつ `start_date <= today + 2ヶ月`
+- 既存イベントは `source_url` をキーに upsert（重複登録なし）
+- 日付が取得できないイベントは保存しない
+
+### 失敗時の対処
+
+| 症状 | 確認箇所 |
+|---|---|
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` が空 | GitHub Secrets の登録漏れ |
+| `upsert失敗` ログが出る | Supabase の RLS ポリシーまたはキーの権限を確認 |
+| `GET失敗` が多い | 盛岡市公式サイトの HTML 構造変更の可能性 |
+| タイムアウト（30分超） | ネットワーク問題またはスクレイピング対象の増加 |
 
 ## 開発方針
 

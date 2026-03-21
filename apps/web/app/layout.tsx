@@ -13,18 +13,69 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ja">
-      <body className="bg-gray-50 text-gray-900 min-h-screen">
-        <header className="bg-white border-b border-gray-200">
-          <div className="max-w-5xl mx-auto px-4 py-4">
-            <a href="/" className="text-lg font-bold text-blue-700 hover:text-blue-800">
+      <body className="bg-white text-gray-900 min-h-screen flex flex-col">
+        {/* Header */}
+        <header className="border-b border-gray-200">
+          <div className="max-w-7xl mx-auto px-8 h-12 flex items-center justify-center">
+            <a
+              href="/"
+              className="text-xs font-bold text-blue-950 tracking-[0.25em] uppercase hover:text-blue-700 transition-colors"
+            >
               盛岡イベント情報
             </a>
           </div>
         </header>
-        <main className="max-w-5xl mx-auto px-4 py-8">{children}</main>
-        <footer className="border-t border-gray-200 mt-16">
-          <div className="max-w-5xl mx-auto px-4 py-6 text-sm text-gray-400 text-center">
-            イベント情報の出典：盛岡市公式ウェブサイト
+
+        {/* Main */}
+        <main className="flex-1 max-w-7xl w-full mx-auto px-8 py-10">
+          {children}
+        </main>
+
+        {/* Footer */}
+        <footer className="bg-blue-950 text-white mt-auto">
+          <div className="max-w-7xl mx-auto px-8 py-12 grid grid-cols-2 sm:grid-cols-4 gap-10">
+            <div>
+              <p className="text-[10px] font-semibold text-white/50 uppercase tracking-widest mb-4">
+                メニュー
+              </p>
+              <ul className="space-y-2.5 text-sm text-white/70">
+                <li>
+                  <a href="/" className="hover:text-white transition-colors">
+                    トップ →
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <p className="text-[10px] font-semibold text-white/50 uppercase tracking-widest mb-4">
+                情報源
+              </p>
+              <ul className="space-y-2.5 text-sm text-white/70">
+                <li>
+                  <a
+                    href="https://www.city.morioka.iwate.jp/event_calendar.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition-colors"
+                  >
+                    盛岡市公式サイト →
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <p className="text-[10px] font-semibold text-white/50 uppercase tracking-widest mb-4">
+                について
+              </p>
+              <p className="text-sm text-white/50 leading-relaxed">
+                盛岡市公式ウェブサイトの<br />イベント情報を集約しています
+              </p>
+            </div>
+          </div>
+          <div className="border-t border-white/10">
+            <div className="max-w-7xl mx-auto px-8 py-4 text-[11px] text-white/30 text-center">
+              出典：盛岡市公式ウェブサイト
+            </div>
           </div>
         </footer>
       </body>

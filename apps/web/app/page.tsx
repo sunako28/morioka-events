@@ -1,8 +1,8 @@
 import { supabase } from "@/lib/supabase";
 import type { Event } from "@/types/event";
-import EventList from "@/components/EventList";
+import MonthCalendar from "@/components/MonthCalendar";
 
-export const revalidate = 3600; // 1時間キャッシュ
+export const revalidate = 3600;
 
 async function getUpcomingEvents(): Promise<Event[]> {
   const today = new Date().toISOString().split("T")[0];
@@ -26,13 +26,17 @@ export default async function HomePage() {
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">開催予定のイベント</h1>
-        <p className="text-sm text-gray-500">
-          {events.length} 件のイベントが見つかりました
+      {/* Page title */}
+      <div className="text-center mb-10">
+        <h1 className="text-3xl font-bold text-blue-950 tracking-[0.2em] uppercase">
+          Schedule
+        </h1>
+        <p className="text-[11px] tracking-[0.3em] text-gray-400 mt-1.5 uppercase">
+          Monthly Lineup
         </p>
       </div>
-      <EventList events={events} />
+
+      <MonthCalendar events={events} />
     </div>
   );
 }
