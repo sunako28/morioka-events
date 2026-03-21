@@ -43,14 +43,14 @@ export default async function EventDetailPage({ params }: Props) {
     <div className="max-w-2xl mx-auto">
       <Link
         href="/"
-        className="inline-flex items-center text-sm text-blue-600 hover:text-blue-800 mb-6"
+        className="inline-flex items-center text-sm text-[#00A877] hover:text-[#008f65] mb-6"
       >
         ← 一覧に戻る
       </Link>
 
       <article>
         {event.category && (
-          <span className="inline-block text-xs text-blue-600 bg-blue-50 border border-blue-200 rounded-full px-2 py-0.5 mb-3">
+          <span className="inline-block text-xs text-[#00A877] bg-[#00A877]/10 border border-[#00A877]/20 rounded-full px-2 py-0.5 mb-3">
             {event.category}
           </span>
         )}
@@ -88,7 +88,7 @@ export default async function EventDetailPage({ params }: Props) {
           href={event.detail_url ?? event.source_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#00A877] text-white text-sm font-medium rounded-[4px] hover:bg-[#008f65] transition-colors"
         >
           公式ページで詳細を見る
           <span aria-hidden="true">↗</span>

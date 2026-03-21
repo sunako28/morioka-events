@@ -49,7 +49,7 @@ function DayPanel({ date, events }: { date: string; events: Event[] }) {
   return (
     <div className="mt-6">
       <div className="flex items-center gap-2.5 mb-4">
-        <span className="w-[3px] h-5 rounded-full bg-[#2D6A4F] inline-block shrink-0" />
+        <span className="w-[3px] h-5 rounded-full bg-[#00A877] inline-block shrink-0" />
         <h3 className="text-base font-bold text-gray-900">{label}のイベント</h3>
         <span className="text-sm text-gray-400">{events.length}件</span>
       </div>
@@ -67,31 +67,32 @@ function DayPanel({ date, events }: { date: string; events: Event[] }) {
             return (
               <div
                 key={event.id}
-                className="bg-white border border-gray-100 rounded-2xl p-4 hover:border-[#2D6A4F]/30 hover:shadow-sm transition-all flex flex-col"
+                className="bg-white border border-gray-100 rounded-2xl p-4 transition-all flex flex-col"
+                style={{ boxShadow: "0 2px 8px rgba(0,0,0,0.08)" }}
               >
                 <div className="flex flex-wrap gap-1.5 mb-2.5">
                   {long && (
-                    <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 font-medium">
+                    <span className="text-[10px] text-[#6B6B69] bg-[#F0EFEB] rounded-full px-2 py-0.5">
                       長期開催中
                     </span>
                   )}
                   {event.category && (
-                    <span className="text-[10px] text-[#2D6A4F] bg-[#2D6A4F]/10 border border-[#2D6A4F]/20 rounded-full px-2 py-0.5">
+                    <span className="text-[10px] text-[#6B6B69] bg-[#F0EFEB] rounded-full px-2 py-0.5">
                       {event.category}
                     </span>
                   )}
                 </div>
-                <p className="text-sm font-bold text-gray-900 leading-snug mb-2 flex-1">
+                <p className="text-sm font-semibold text-[#1A1A18] leading-snug mb-2 flex-1">
                   {event.title}
                 </p>
-                <div className="space-y-0.5 text-xs text-gray-500 mb-3">
+                <div className="space-y-0.5 text-[11px] text-gray-400 font-normal mb-3">
                   <p>{formatDateRange(event.start_date, event.end_date)}</p>
                   {event.venue && <p>{event.venue}</p>}
                 </div>
                 <div className="flex gap-2">
                   <Link
                     href={`/events/${event.id}`}
-                    className="flex-1 text-center text-xs font-medium text-white bg-[#2D6A4F] rounded-lg px-3 py-2 hover:bg-[#1f4d39] transition-colors"
+                    className="flex-1 text-center text-xs font-medium text-white bg-[#00A877] rounded-[4px] px-3 py-1.5 hover:bg-[#008f65] transition-colors"
                   >
                     詳細を見る
                   </Link>
@@ -100,7 +101,7 @@ function DayPanel({ date, events }: { date: string; events: Event[] }) {
                       href={officialUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 text-center text-xs text-[#2D6A4F] border border-[#2D6A4F]/30 rounded-lg px-3 py-2 hover:bg-[#2D6A4F]/5 transition-colors"
+                      className="flex-1 text-center text-xs font-medium text-[#00A877] bg-white border border-[#00A877] rounded-[4px] px-3 py-1.5 hover:bg-[#00A877]/5 transition-colors"
                     >
                       公式サイト
                     </a>
@@ -172,11 +173,11 @@ export default function MonthCalendar({ events }: Props) {
     <div>
       {/* ── 長期イベントバナー ── */}
       {longTermThisMonth.length > 0 && (
-        <div className="mb-3 flex items-center gap-2.5 bg-amber-50 border border-amber-100 rounded-2xl px-4 py-2.5">
-          <span className="text-amber-400 shrink-0">📌</span>
-          <p className="text-sm text-amber-800">
+        <div className="mb-3 flex items-center gap-2.5 bg-[#F0EFEB] rounded-2xl px-4 py-2.5">
+          <span className="shrink-0 text-[#6B6B69]">📌</span>
+          <p className="text-sm text-[#6B6B69]">
             今月は長期開催中のイベントが{" "}
-            <strong>{longTermThisMonth.length}件</strong> あります
+            <strong className="text-[#1A1A18]">{longTermThisMonth.length}件</strong> あります
           </p>
         </div>
       )}
@@ -189,7 +190,7 @@ export default function MonthCalendar({ events }: Props) {
           <button
             onClick={prevMonth}
             aria-label="前の月"
-            className="w-9 h-9 flex items-center justify-center text-gray-400 hover:text-[#2D6A4F] hover:bg-[#2D6A4F]/5 rounded-xl transition-colors text-lg select-none"
+            className="w-9 h-9 flex items-center justify-center text-gray-400 hover:text-[#00A877] hover:bg-[#00A877]/5 rounded-xl transition-colors text-lg select-none"
           >
             ←
           </button>
@@ -200,7 +201,7 @@ export default function MonthCalendar({ events }: Props) {
             {!isCurrentMonth && (
               <button
                 onClick={goToToday}
-                className="text-xs text-[#2D6A4F] border border-[#2D6A4F]/30 rounded-full px-3 py-1 hover:bg-[#2D6A4F]/5 transition-colors"
+                className="text-xs text-[#00A877] border border-[#00A877]/30 rounded-full px-3 py-1 hover:bg-[#00A877]/5 transition-colors"
               >
                 今月
               </button>
@@ -209,7 +210,7 @@ export default function MonthCalendar({ events }: Props) {
           <button
             onClick={nextMonth}
             aria-label="次の月"
-            className="w-9 h-9 flex items-center justify-center text-gray-400 hover:text-[#2D6A4F] hover:bg-[#2D6A4F]/5 rounded-xl transition-colors text-lg select-none"
+            className="w-9 h-9 flex items-center justify-center text-gray-400 hover:text-[#00A877] hover:bg-[#00A877]/5 rounded-xl transition-colors text-lg select-none"
           >
             →
           </button>
@@ -262,9 +263,9 @@ export default function MonthCalendar({ events }: Props) {
                   onClick={() => setSelectedDate(dateStr)}
                   className={`min-h-[52px] sm:min-h-[64px] rounded-xl p-2 cursor-pointer transition-all select-none ${
                     isSelected
-                      ? "bg-[#2D6A4F] shadow-sm"
+                      ? "bg-[#00A877] shadow-sm"
                       : isToday
-                      ? "bg-[#2D6A4F]/8 ring-1 ring-[#2D6A4F]/30"
+                      ? "bg-[#00A877]/8 ring-1 ring-[#00A877]/30"
                       : "hover:bg-gray-50"
                   }`}
                 >
@@ -274,7 +275,7 @@ export default function MonthCalendar({ events }: Props) {
                       isSelected
                         ? "text-white"
                         : isToday
-                        ? "text-[#2D6A4F]"
+                        ? "text-[#00A877]"
                         : isSun
                         ? "text-red-400"
                         : isSat
@@ -284,38 +285,31 @@ export default function MonthCalendar({ events }: Props) {
                   >
                     {day}
                     {isToday && !isSelected && (
-                      <span className="ml-1 text-[7px] align-middle font-bold text-white bg-[#2D6A4F] rounded-full px-1 py-0.5">
+                      <span className="ml-1 text-[7px] align-middle font-bold text-white bg-[#00A877] rounded-full px-1 py-0.5">
                         今日
                       </span>
                     )}
                   </p>
 
-                  {/* イベントドット */}
+                  {/* イベントドット（全て同色） */}
                   {dayEvents.length > 0 && (
                     <div className="flex flex-wrap gap-[3px] items-center">
-                      {regular.slice(0, 3).map((e) => (
+                      {dayEvents.slice(0, 3).map((e) => (
                         <span
                           key={e.id}
                           className={`w-[6px] h-[6px] rounded-full shrink-0 ${
-                            isSelected ? "bg-white/80" : "bg-[#2D6A4F]"
+                            isSelected ? "bg-white/80" : "bg-[#00A877]"
                           }`}
                         />
                       ))}
-                      {regular.length > 3 && (
+                      {dayEvents.length > 3 && (
                         <span
                           className={`text-[8px] font-bold ${
-                            isSelected ? "text-white/70" : "text-[#2D6A4F]"
+                            isSelected ? "text-white/70" : "text-[#00A877]"
                           }`}
                         >
-                          +{regular.length - 3}
+                          +{dayEvents.length - 3}
                         </span>
-                      )}
-                      {longTerm.length > 0 && (
-                        <span
-                          className={`w-[6px] h-[6px] rounded-full shrink-0 ${
-                            isSelected ? "bg-amber-200" : "bg-amber-400"
-                          }`}
-                        />
                       )}
                     </div>
                   )}
@@ -325,27 +319,17 @@ export default function MonthCalendar({ events }: Props) {
           </div>
         </div>
 
-        {/* フッター：ナビ＋凡例 */}
+        {/* フッター：ナビ */}
         <div className="flex items-center justify-between px-5 py-3 border-t border-gray-100">
           <button
             onClick={prevMonth}
-            className="text-sm text-[#2D6A4F] hover:text-[#1f4d39] font-medium transition-colors"
+            className="text-sm text-[#00A877] hover:text-[#008f65] font-medium transition-colors"
           >
             ← 前の月
           </button>
-          <div className="flex items-center gap-3 text-[10px] text-gray-300">
-            <span className="flex items-center gap-1">
-              <span className="w-[6px] h-[6px] rounded-full bg-[#2D6A4F] inline-block" />
-              通常
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="w-[6px] h-[6px] rounded-full bg-amber-400 inline-block" />
-              長期
-            </span>
-          </div>
           <button
             onClick={nextMonth}
-            className="text-sm text-[#2D6A4F] hover:text-[#1f4d39] font-medium transition-colors"
+            className="text-sm text-[#00A877] hover:text-[#008f65] font-medium transition-colors"
           >
             次の月 →
           </button>

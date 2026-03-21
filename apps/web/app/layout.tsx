@@ -21,10 +21,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-gray-50 text-gray-900 min-h-screen flex flex-col">
+      <body className="bg-[#FAFAF8] text-[#1A1A18] min-h-screen flex flex-col">
 
         {/* ── Hero header ── */}
-        <header className="bg-[#2D6A4F]">
+        <header className="bg-[#00A877]">
           <div className="max-w-[1000px] mx-auto px-6 pt-10 pb-12 text-center">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/60 bg-white/10 rounded-full px-3 py-1.5 mb-6">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse inline-block" />
@@ -45,7 +45,7 @@ export default function RootLayout({
         </main>
 
         {/* ── Footer ── */}
-        <footer className="bg-[#163529] text-white mt-auto">
+        <footer className="bg-[#004438] text-white mt-auto">
           <div className="max-w-[1000px] mx-auto px-6 py-10 grid grid-cols-2 sm:grid-cols-3 gap-8">
             <div>
               <p className="text-[10px] font-semibold text-white/40 uppercase tracking-widest mb-4">
